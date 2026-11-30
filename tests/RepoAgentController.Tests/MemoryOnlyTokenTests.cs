@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Win32.SafeHandles;
 using RepoAgentController;
 using Xunit;
+using Xunit.Sdk;
 
 namespace RepoAgentController.Tests;
 
@@ -91,27 +92,114 @@ public sealed class MemoryOnlyTokenTests
         AssertNotPersisted(fixture, peers);
     }
 
+    [Fact]
+    public void Token_scan_reads_status_committed_after_enumeration()
+    {
+        using var fixture = new ScanDirectory();
+        var status = StatusFiles.PathFor(fixture.State);
+
+        AssertFilesDoNotContainCanary(fixture.Directory, fixture.State, ReplaceAfterEnumeration(status, "clean status"));
+
+        Assert.Equal("clean status", File.ReadAllText(status));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Token_scan_rejects_canary_in_committed_file_after_replacement(bool statusFile)
+    {
+        using var fixture = new ScanDirectory();
+        var committed = statusFile ? StatusFiles.PathFor(fixture.State) : fixture.State;
+
+        var failure = Assert.Throws<FalseException>(() =>
+            AssertFilesDoNotContainCanary(fixture.Directory, fixture.State, ReplaceAfterEnumeration(committed, Canary + "1")));
+
+        Assert.Contains("Token persisted in " + Path.GetFileName(committed), failure.Message);
+    }
+
+    [Fact]
+    public void Token_scan_rejects_canary_in_stable_file()
+    {
+        using var fixture = new ScanDirectory();
+        var log = Path.Combine(fixture.Directory, "retained.log");
+        File.WriteAllText(log, "log entry " + Canary + "1");
+
+        var failure = Assert.Throws<FalseException>(() =>
+            AssertFilesDoNotContainCanary(fixture.Directory, fixture.State, [log]));
+
+        Assert.Contains("Token persisted in retained.log", failure.Message);
+    }
+
+    [Fact]
+    public void Token_scan_reports_unrelated_disappearing_file()
+    {
+        using var fixture = new ScanDirectory();
+        var log = Path.Combine(fixture.Directory, "retained.log");
+
+        var failure = Assert.Throws<FileNotFoundException>(() =>
+            AssertFilesDoNotContainCanary(fixture.Directory, fixture.State, ReplaceAfterEnumeration(log, "clean log")));
+
+        Assert.Equal(log + ".tmp", failure.FileName);
+    }
+
+    static IEnumerable<string> ReplaceAfterEnumeration(string committed, string contents)
+    {
+        var temporary = committed + ".tmp";
+        File.WriteAllText(committed, "previous contents");
+        File.WriteAllText(temporary, contents);
+        var enumerated = Assert.Single(Directory.EnumerateFiles(Path.GetDirectoryName(temporary)!, Path.GetFileName(temporary)));
+
+        // Replace the file between enumeration and the scan's first filesystem access.
+        File.Move(temporary, committed, overwrite: true);
+        yield return enumerated;
+    }
+
     // Every file the controller and its agent peer own: state, logs, credential directory, workspace and history.
     static void AssertNotPersisted(BrokerAuthenticationTests.Fixture fixture, Peers peers)
     {
+        var files = Directory.EnumerateFiles(fixture.Directory, "*", new EnumerationOptions
+        {
+            RecurseSubdirectories = true,
+            AttributesToSkip = 0,
+            IgnoreInaccessible = false
+        });
+        AssertFilesDoNotContainCanary(fixture.Directory, fixture.State, files);
+        Assert.All(peers.Calls(), call => Assert.DoesNotContain(call.Arguments, argument => argument.Contains(Canary)));
+    }
+
+    static void AssertFilesDoNotContainCanary(string directory, string statePath, IEnumerable<string> files)
+    {
         var canary = Encoding.UTF8.GetBytes(Canary);
-        foreach (var file in Directory.EnumerateFiles(fixture.Directory, "*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 }))
+        var statusPath = StatusFiles.PathFor(statePath);
+        var stateTemporary = statePath + ".tmp";
+        var statusTemporary = statusPath + ".tmp";
+        foreach (var file in files)
         {
             byte[] contents;
+            var inspectedPath = file;
             try
             {
                 if (new FileInfo(file).Length == 0) continue; // Held lease files are empty and exclusively locked.
                 contents = File.ReadAllBytes(file);
             }
-            catch (FileNotFoundException) when (file == fixture.State + ".tmp")
+            catch (FileNotFoundException) when (file == stateTemporary || file == statusTemporary)
             {
                 // The running controller atomically committed the enumerated temporary file.
-                // Inspect its durable destination rather than missing the new state or failing the audit.
-                contents = File.ReadAllBytes(fixture.State);
+                inspectedPath = file == stateTemporary ? statePath : statusPath;
+                contents = File.ReadAllBytes(inspectedPath);
             }
-            Assert.False(contents.AsSpan().IndexOf(canary) >= 0, "Token persisted in " + Path.GetRelativePath(fixture.Directory, file));
+            Assert.False(contents.AsSpan().IndexOf(canary) >= 0, "Token persisted in " + Path.GetRelativePath(directory, inspectedPath));
         }
-        Assert.All(peers.Calls(), call => Assert.DoesNotContain(call.Arguments, argument => argument.Contains(Canary)));
+    }
+
+    sealed class ScanDirectory : IDisposable
+    {
+        readonly DirectoryInfo directory = System.IO.Directory.CreateTempSubdirectory("repoagent-token-scan-");
+
+        public string Directory => directory.FullName;
+        public string State => Path.Combine(Directory, "state.json");
+
+        public void Dispose() => directory.Delete(recursive: true);
     }
 
     static string[] Arguments(BrokerAuthenticationTests.Fixture fixture, params string[] extra) =>
