@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.2](https://github.com/repoagent/controller/compare/controller-v2.3.1...controller-v2.3.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* **controller:** align guided setup and mention defaults with releases ([#370](https://github.com/repoagent/controller/issues/370)) ([55326ca](https://github.com/repoagent/controller/commit/55326caae1b4d80ff33522802367a9f5296c8677))
+
 ## [2.3.1](https://github.com/repoagent/controller/compare/controller-v2.3.0...controller-v2.3.1) (2026-11-30)
 
 
