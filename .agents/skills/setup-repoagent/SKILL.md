@@ -5,7 +5,17 @@ description: Install, upgrade, or reconfigure RepoAgent for a repository, includ
 
 # Set up RepoAgent
 
-Help the operator install and verify one RepoAgent instance through supported scripts. Read the matching checkout's README and `docs/local-installation.md`, `docs/local-runtime.md`, and `docs/connected-apps.md` before preparing commands. For a copied skill without its source checkout, obtain a reviewed RepoAgent release/source checkout from [repoagent/controller](https://github.com/repoagent/controller); read the docs from that version, and identify it in the preview.
+Use the published controller and its matching host scripts. Check first whether the operator is installing a new instance or working with an existing one.
+
+## Use a published release
+
+For a new instance, use the `controller-vX.Y.Z` tag from the skill URL or release archive and confirm that its release has a `controller-release.json` asset. If you started with an unversioned copy or the linked release is still publishing, select the highest stable version with that asset from [controller releases](https://github.com/repoagent/controller/releases?q=controller-v). For a resumed installation or reconfiguration, use the instance's recorded version and image. For an upgrade, consult the target release's `docs/local-runtime.md`.
+
+If the selected release differs from the one this skill came from, continue with `.agents/skills/setup-repoagent/SKILL.md` from the selected release's source ZIP. For a release that predates the skill, use its versioned installation guide.
+
+1. Download the selected release's **Source code (zip)** for the PowerShell installer, its support files and operator docs. Extract it to a directory the operator can keep. Use `docs/local-installation.md` there for prerequisites, sign-in and enrollment, and `docs/connected-apps.md` for account app choices.
+2. For a fresh Docker install, read the full digest reference in the release metadata's `image` field. Set `$env:REPOAGENT_IMAGE` to that value and run `docker pull --platform linux/amd64 $env:REPOAGENT_IMAGE` before the installer preview. Pass `-SkipBuild` to both preview and apply. Show the version and image digest with the preview.
+3. Check that version's mention default. If the operator wants the standard `@repoagent` handle and the released installer defaults to an empty mention account, pass `-MentionUser repoagent` on the fresh install.
 
 ## Inspect and explain authority
 

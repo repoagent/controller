@@ -263,7 +263,7 @@ try {
     $AppId = Setting AppId
     $KeyPath = Setting KeyPath
     $InstallationId = Setting InstallationId
-    $MentionUser = Setting MentionUser
+    $MentionUser = Setting MentionUser 'repoagent'
     $DashboardCategory = Setting DashboardCategory
     if ($DashboardCategory -and ($DashboardCategory.Length -gt 100 -or -not $DashboardCategory.Trim())) { Stop-Install 'DashboardCategory must name an existing Discussion category of at most 100 printable characters.' }
     $Model = Setting Model 'gpt-6.1-sol'
@@ -344,6 +344,10 @@ try {
             $names = @(& docker volume ls --filter "name=^$name`$" --format '{{.Name}}')
             if ($LASTEXITCODE -ne 0) { Stop-Install 'Cannot inspect selected Docker storage.' }
             if ($names -notcontains $name) { continue }
+            if ($storage -eq 'config' -and -not $saved -and -not $provided.ContainsKey('MentionUser')) {
+                # A volume-only legacy setup has no host setting to read during preview.
+                $MentionUser = ''
+            }
             if ($storage -eq 'credentials') { $hasCredentials = $true }
             $labels = (& docker volume inspect --format '{{json .Labels}}' $name) | ConvertFrom-Json -AsHashtable
             if ($LASTEXITCODE -ne 0) { Stop-Install 'Cannot inspect selected volume ownership.' }
@@ -385,6 +389,7 @@ try {
         $plan['launchState'] = $saved.launchState
     }
     Write-Host "Instance: $Instance; repository: $Repository; authentication: $Authentication; mode: $Mode"
+    Write-Host "Mention account: $(if ($MentionUser) { "@$MentionUser" } else { 'disabled' })."
     Write-Host "Dashboard: $(if ($DashboardCategory) { $DashboardCategory } else { 'disabled' })."
     if ($resolvedImages) { Write-Host "Image publishing: explicit repository-wide Contents write. The asset branch does not restrict token authority. Fresh instance and approval required." }
     if ($resolvedClone) {

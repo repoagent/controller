@@ -35,6 +35,7 @@
     "image/",
     ".agents/skills/github-discussion/",
     ".agents/skills/repoagent-orientation/",
+    ".agents/skills/setup-repoagent/",
     "install.ps1",
     "install.sh",
     "repoagent",

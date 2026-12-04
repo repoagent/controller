@@ -111,7 +111,7 @@ A checkpoint is bound to its repository and authenticated actor. Renaming an App
 
 ## Dedicated mention account
 
-RepoAgent uses `@repoagent` as its operator-controlled mention identity; the GitHub App remains the authenticated publisher. Configure `repoagent ... --mention-user repoagent` (omit `@`). This optional setting supports another existing dedicated user too. Startup resolves the real GitHub user through the App-authenticated API and rejects malformed, missing or organization accounts. The mention identity is reported separately from the actual App actor and does not change checkpoint ownership or existing agent sessions.
+New PowerShell and Bash installs recognize `@repoagent` by default. This dedicated GitHub user account provides the short mention. The installed GitHub App authenticates and posts replies and 👀 reactions. To choose another account, pass its login without `@` to the installer’s `-MentionUser` or `--mention-user` option. Pass an empty string to disable the short mention. When launching the native controller directly, pass `--mention-user repoagent` to enable it. Startup checks that GitHub resolves the login to a user account.
 
 The bridge reads GitHub's rendered `bodyHTML` and recognizes `a.user-mention` links to that account. Emphasized mentions work; plain profile links, inline code, fenced code and email addresses are not mention links. Rendering metadata stays out of checkpoints and forwarded context, so render-only changes do not replay accepted content. The actual App bot mention and explicit URL enrollment remain available.
 

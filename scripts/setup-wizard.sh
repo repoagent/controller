@@ -213,7 +213,7 @@ when available (otherwise offers device sign-in), verifies access and starts Doc
   --device-login                Skip automatic host auth import
   --instance NAME               Isolated instance (default: REPOAGENT_INSTANCE or default)
   --installation-id ID          Optional expected installation
-  --mention-user LOGIN          Optional existing user; empty disables (default)
+  --mention-user LOGIN          Mention account (default: repoagent); pass '' for App bot only
   --model MODEL                 Default: gpt-6.1-sol
   --mode MODE                   polling (default), fixed-url or quick-tunnel
   --public-url HTTPS_ORIGIN     Required for fixed-url
@@ -276,7 +276,8 @@ USAGE
     local field default=''
     case "$1" in
       REPOSITORY) field=repository ;; APP_ID) field=appId ;; KEY_PATH) field=keyPath ;;
-      INSTALLATION_ID) field=installationId ;; MENTION_USER) field=mentionUser ;;
+      INSTALLATION_ID) field=installationId ;;
+      MENTION_USER) printf '%s' "$mention_default"; return 0 ;;
       MODEL) field=model; default=gpt-6.1-sol ;; MODE) field=mode; default=polling ;;
       PUBLIC_URL) field=publicUrl ;; LISTEN_PORT) field=listenPort; default=8080 ;;
       RECONCILE_INTERVAL) field=reconcileInterval; default=300 ;;
@@ -361,7 +362,19 @@ USAGE
   collect APP_ID 'App ID or client ID'
   collect KEY_PATH 'PEM private-key file path (keep outside the checkout)'
   collect INSTALLATION_ID 'Expected installation ID (optional)'
-  collect MENTION_USER 'Dedicated mention user without @ (optional; empty uses the App bot)'
+  local mention_default
+  if [[ ! ${MENTION_USER+x} ]] && ! mention_default=$("$cli" get mentionUser 2>/dev/null); then
+    # A fresh volume has no settings file. A read error on saved settings must preserve the old choice.
+    docker run --rm --pull never --network none --read-only \
+      --mount "type=volume,src=repoagent-$REPOAGENT_INSTANCE-config,dst=/data/config,readonly" \
+      --entrypoint sh "${REPOAGENT_IMAGE:-repoagent:local}" -c \
+      'test -x /data/config && test ! -e /data/config/settings.json && test ! -L /data/config/settings.json' || {
+        echo 'Cannot read the saved mention account. Check the instance configuration and retry.' >&2; return 1;
+      }
+    mention_default=repoagent
+  fi
+  collect MENTION_USER 'Mention account (login without @, or - for App bot only)'
+  [[ "$MENTION_USER" != - ]] || MENTION_USER=''
   collect MODEL 'Codex model'
   collect MODE 'Mode: polling, fixed-url or quick-tunnel'
   collect WEB_SEARCH 'Web search: live, cached or disabled'
@@ -426,7 +439,7 @@ USAGE
   say "For future commands in this shell: export REPOAGENT_INSTANCE=$REPOAGENT_INSTANCE"
   say 'Use ./repoagent logs --follow to follow logs; Ctrl+C stops the log viewer.'
   say 'Use ./repoagent stop, ./repoagent start or ./repoagent restart to manage the container.'
-  say 'Mention the actor login printed above, including [bot], in a Discussion body/comment to start a conversation.'
+  say "To start a conversation in a Discussion, mention ${MENTION_USER:+@$MENTION_USER or }the App bot login printed above (including [bot])."
   say 'Or, while stopped: ./repoagent enroll https://github.com/OWNER/REPO/discussions/NUMBER'
   say 'This installation handles Discussions. Its token does not grant repository code pushes or PR creation.'
   say 'Configuration, Codex credentials, workspace, history, state and retained tools storage persist in Docker volumes.'
