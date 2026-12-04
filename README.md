@@ -16,7 +16,7 @@ Paste this prompt into Codex or ChatGPT desktop on the computer that will run Re
 ```text
 Help me set up RepoAgent for GitHub Discussions. Use the prebuilt Docker image
 and the installer from the Source code ZIP for the same release as this skill.
-https://raw.githubusercontent.com/repoagent/controller/controller-v2.3.1/.agents/skills/setup-repoagent/SKILL.md
+https://raw.githubusercontent.com/repoagent/controller/controller-v2.3.2/.agents/skills/setup-repoagent/SKILL.md
 
 If that release is still publishing, use the newest stable controller release
 with controller-release.json and follow its copy of the skill.
