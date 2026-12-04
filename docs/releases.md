@@ -14,6 +14,8 @@ The ownership map itself is classification metadata, not an automatic shared rel
 
 Logical controller release files are `releases/controller/version.txt` and its changelog. Broker release files are `service/auth/version.txt` and its changelog. Both use independent component-prefixed tags, `controller-vMAJOR.MINOR.PATCH` and `broker-vMAJOR.MINOR.PATCH`. Never move a released tag or overwrite assets. Protect these tag patterns and main through repository rules; those external protections are not created by this change.
 
+The controller owns the operator’s `setup-repoagent` skill. Its release PR updates the README prompt to link to the skill at the new controller tag. The same tag supplies the skill and installer in the source ZIP, and the completed release’s `controller-release.json` identifies the matching Docker image.
+
 The main-only Release Please workflow creates reviewable release PRs and tagged release notes. GitHub's workflow token suppresses normal PR/tag events, so a separate least-privilege dispatch job explicitly starts read-only verification for release PRs and the component publication workflows after approval. A semantic GitHub Release may temporarily lack verified artifact metadata while its publication workflow runs; a tag or release record alone is not successful image publication or deployment. Inspect the verified immutable metadata before adoption or retrying partial publication.
 
 Local proposal tests use the actual pinned Release Please strategy and manifest without network access:

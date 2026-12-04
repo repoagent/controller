@@ -6,7 +6,10 @@
   "include-component-in-tag": true,
   "separate-pull-requests": true,
   "packages": {
-    "releases/controller": { "component": "controller" },
+    "releases/controller": {
+      "component": "controller",
+      "extra-files": ["/README.md"]
+    },
     "service/auth": { "component": "broker" }
   }
 }

@@ -52,4 +52,6 @@ Run `python3 scripts/qualify-connected-apps.py --codex /absolute/path/to/pinned/
 
 ## Agent-assisted setup
 
-The repository ships `.agents/skills/setup-repoagent/SKILL.md`. Agents working from this checkout can discover it automatically. For use elsewhere, copy that skill directory into your agent's personal skills directory (for Codex, `~/.agents/skills/setup-repoagent/`) and invoke `$setup-repoagent`; provide a reviewed checkout/release to install. The skill reads that version's installation docs, distinguishes GitHub and Codex account authority, resolves unanswered operator choices, prepares a concrete preview, applies authorized choices and verifies private status. Script-based installation remains supported without the skill.
+Paste the [setup prompt](../README.md#get-started) into Codex or ChatGPT desktop. It links directly to the setup skill. The assistant uses a published controller release, asks which connected apps the instance may use, and verifies that choice after installation.
+
+For repeated use in Codex, you can copy `.agents/skills/setup-repoagent/` from the release source archive to `~/.agents/skills/setup-repoagent/` and invoke `$setup-repoagent`.

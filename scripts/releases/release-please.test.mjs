@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 const cli = fileURLToPath(new URL('./release-please.mjs', import.meta.url));
@@ -12,6 +13,7 @@ test('installer and runtime dependencies produce controller patches independentl
   for (const file of ['scripts/local-runtime.psm1', 'scripts/private-file.psm1', 'scripts/revoke-approval.ps1',
     'scripts/image-input.ps1', 'scripts/repository-settings.ps1', 'scripts/controller-enrollment.psm1',
     'scripts/enroll-controller.ps1', 'scripts/setup-wizard.sh', 'scripts/build-image.sh', 'scripts/build-image.ps1',
+    '.agents/skills/setup-repoagent/SKILL.md',
     'scripts/live-test.sh', 'scripts/publish-image.ps1', 'scripts/delivery/verify.sh', 'scripts/delivery/verify-dotnet.sh', 'scripts/delivery/hosted-smoke.py']) {
     const input = { currentVersion: '1.2.3', commits: [{ sha: 'a'.repeat(40), message: 'fix(controller): repair installed runtime', files: [file] }] };
     assert.equal(plan({ ...input, component: 'controller' })?.version, '1.2.4', file);
@@ -23,6 +25,37 @@ test('the first controller release is 1.0.0 with actual generated feature notes'
   assert.equal(result.version, '1.0.0');
   assert.match(result.notes, /add queued work/);
   assert.equal(result.tag, 'controller-v1.0.0');
+});
+
+test('only the controller release updates the setup skill URL in the README prompt', async () => {
+  const { Manifest } = await import('release-please');
+  const { attribute } = await import('./release-please.mjs');
+  const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+  const versions = JSON.parse(read('.release-please-manifest.json'));
+  const github = attribute({
+    repository: { owner: 'repoagent', repo: 'controller' },
+    getFileJson: path => JSON.parse(read(path)),
+    async *releaseIterator() {
+      yield { tagName: `controller-v${versions['releases/controller']}`, sha: 'c'.repeat(40) };
+      yield { tagName: `broker-v${versions['service/auth']}`, sha: 'b'.repeat(40) };
+    },
+    async *mergeCommitIterator() {
+      yield { sha: 'd'.repeat(40), message: 'fix: update shared build inputs', files: ['global.json'] };
+      yield { sha: 'c'.repeat(40), message: 'chore: release controller', files: ['releases/controller/version.txt'] };
+      yield { sha: 'b'.repeat(40), message: 'chore: release broker', files: ['service/auth/version.txt'] };
+    },
+  });
+  const manifest = await Manifest.fromManifest(github, 'main');
+  const proposals = await manifest.buildPullRequests();
+  const controller = proposals.find(pr => pr.body.releaseData[0].component === 'controller');
+  const broker = proposals.find(pr => pr.body.releaseData[0].component === 'broker');
+  const readme = read('README.md');
+  const skillUrl = version => `https://raw.githubusercontent.com/repoagent/controller/controller-v${version}/.agents/skills/setup-repoagent/SKILL.md`;
+  const currentUrl = skillUrl(versions['releases/controller']);
+  assert.ok(readme.includes(currentUrl));
+  const update = controller.updates.find(file => file.path === 'README.md');
+  assert.equal(update.updater.updateContent(readme), readme.replace(currentUrl, skillUrl(controller.version)));
+  assert.ok(broker.updates.every(file => file.path !== 'README.md'));
 });
 
 test('real manifest keeps independent cutoffs when a shared change predates the latest controller release', async () => {

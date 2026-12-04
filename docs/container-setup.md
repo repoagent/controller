@@ -82,7 +82,7 @@ Useful options are available in both shells:
 | `-NoStart` | `--no-start` | Configure and verify, then leave the agent stopped |
 | `-SkipBuild` | `--skip-build` | Use an existing image |
 | `-Model MODEL` | `--model MODEL` | Choose Codex model; new-instance default `gpt-6.1-sol` |
-| `-MentionUser LOGIN` | `--mention-user LOGIN` | Optional existing mention account; default empty, using App mentions/enrollment |
+| `-MentionUser LOGIN` | `--mention-user LOGIN` | New installs use `repoagent`. Supply another GitHub username without `@` to change it, or an empty string to disable the short mention. |
 | `-InstallationId ID` | `--installation-id ID` | Check an expected App installation |
 | `-WebSearch live\|cached\|disabled` | `--web-search live\|cached\|disabled` | Choose web search; default `live` |
 | `-Mode polling\|fixed-url\|quick-tunnel` | `--mode polling\|fixed-url\|quick-tunnel` | Choose deployment mode; default `polling` |
@@ -115,12 +115,12 @@ For repeatable noninteractive configuration:
 
 ```sh
 ./repoagent configure --repository OWNER/REPO --app-id APP_ID_OR_CLIENT_ID \
-  --key-path /absolute/path/app.pem --mention-user repoagent
+  --key-path /absolute/path/app.pem
 ./repoagent login
 ./repoagent check
 ```
 
-An empty `--mention-user ''` keeps canonical App mentions and explicit URL enrollment only. Changing the repository/App requires a new instance, so existing accepted conversations cannot silently acquire another owner.
+Pass `--mention-user ''` to disable the short mention. The full App bot login still works. If you move an older Docker installation into the PowerShell installer for the first time, supply `-MentionUser LOGIN` to carry over a custom handle from its volume-only configuration. Changing the repository/App requires a new instance, so existing accepted conversations cannot silently acquire another owner.
 
 Device authentication requires enabling device-code login in ChatGPT security or workspace settings. If unavailable, the documented [headless authentication fallback](https://learn.chatgpt.com/docs/auth) is to copy an existing authorized Codex auth cache explicitly:
 

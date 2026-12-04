@@ -202,7 +202,10 @@ def configure(args, *, persist=True):
         raise ValueError('Changing credential mode requires a fresh instance.')
     if config.get('brokerUrl') and config['brokerUrl'] != broker_url:
         raise ValueError('Changing broker requires a fresh instance.')
-    if args.mention_user and not re.fullmatch(r'[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*', args.mention_user):
+    mention_user = args.mention_user
+    if mention_user is None:
+        mention_user = config.get('mentionUser', '') if config else 'repoagent'
+    if mention_user and not re.fullmatch(r'[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*', mention_user):
         raise ValueError('Mention user must be a GitHub login without @.')
     if config and any(config.get(k) != v for k, v in [('repository', args.repository), ('appId', args.app_id)]):
         raise ValueError('Changing repository/App requires a new REPOAGENT_INSTANCE to preserve existing conversations.')
@@ -255,7 +258,7 @@ def configure(args, *, persist=True):
     config.update(connectedApps=mode, allowedApps=allowed)
     config.update(clone=clone, repository=args.repository, appId=args.app_id, keyPath=args.key_path,
                   brokerUrl=broker_url,
-                  installationId=args.installation_id, mentionUser=args.mention_user, model=args.model, webSearch=args.web_search,
+                  installationId=args.installation_id, mentionUser=mention_user, model=args.model, webSearch=args.web_search,
                   mode=args.mode, publicUrl=args.public_url,
                   listenPort=args.listen_port, reconcileInterval=args.reconcile_interval)
     prepare_codex_home()
@@ -417,7 +420,7 @@ def configure_arguments(configure_parser):
     configure_parser.add_argument('--image-publishing', action='store_true')
     configure_parser.add_argument('--installation-id', type=int)
     configure_parser.add_argument('--repository-id', type=int)
-    configure_parser.add_argument('--mention-user', default='repoagent')
+    configure_parser.add_argument('--mention-user')
     configure_parser.add_argument('--model', default='gpt-6.1-sol')
     configure_parser.add_argument('--connected-apps', choices=['disabled', 'selected', 'all'])
     configure_parser.add_argument('--allowed-app', action='append')

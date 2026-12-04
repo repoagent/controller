@@ -110,7 +110,11 @@ case "${1:-help}" in
     shift; exec bash "$root/scripts/build-image.sh" "$@" ;;
   setup) stopped; shift; exec bash "$root/scripts/setup-wizard.sh" --skip-build --no-start "$@" ;;
   configure) stopped; shift; validate_app_configuration "$@"; config configure "$@" ;;
-  get) shift; config get "$@" ;;
+  get)
+    shift
+    docker volume inspect "$name-config" >/dev/null
+    docker run --rm --pull never --network none --read-only \
+      --mount "type=volume,src=$name-config,dst=/data/config,readonly,volume-nocopy" "$image" get "$@" ;;
   login) stopped; shift; "${base[@]}" "${interactive[@]}" "$image" login "$@" ;;
   import-codex-auth)
     stopped
