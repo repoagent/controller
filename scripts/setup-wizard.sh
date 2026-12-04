@@ -362,15 +362,18 @@ USAGE
   collect APP_ID 'App ID or client ID'
   collect KEY_PATH 'PEM private-key file path (keep outside the checkout)'
   collect INSTALLATION_ID 'Expected installation ID (optional)'
-  local mention_default
+  local mention_default config_volume="repoagent-$REPOAGENT_INSTANCE-config" existing_volume
   if [[ ! ${MENTION_USER+x} ]] && ! mention_default=$("$cli" get mentionUser 2>/dev/null); then
-    # A fresh volume has no settings file. A read error on saved settings must preserve the old choice.
-    docker run --rm --pull never --network none --read-only \
-      --mount "type=volume,src=repoagent-$REPOAGENT_INSTANCE-config,dst=/data/config,readonly" \
-      --entrypoint sh "${REPOAGENT_IMAGE:-repoagent:local}" -c \
-      'test -x /data/config && test ! -e /data/config/settings.json && test ! -L /data/config/settings.json' || {
-        echo 'Cannot read the saved mention account. Check the instance configuration and retry.' >&2; return 1;
-      }
+    existing_volume=$(docker volume ls --filter "name=^$config_volume$" --format '{{.Name}}') || return 1
+    if [[ -n "$existing_volume" ]]; then
+      # Only use the new-install default when saved settings are genuinely absent.
+      docker run --rm --pull never --network none --read-only \
+        --mount "type=volume,src=$config_volume,dst=/data/config,readonly,volume-nocopy" \
+        --entrypoint sh "${REPOAGENT_IMAGE:-repoagent:local}" -c \
+        'test -x /data/config && test ! -e /data/config/settings.json && test ! -L /data/config/settings.json' || {
+          echo 'Cannot read the saved mention account. Check the instance configuration and retry.' >&2; return 1;
+        }
+    fi
     mention_default=repoagent
   fi
   collect MENTION_USER 'Mention account (login without @, or - for App bot only)'
