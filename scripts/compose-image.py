@@ -18,8 +18,8 @@ SNAPSHOT = '20261027T000000Z'
 # Exact artifacts. New versions require a reviewed catalog update or a verified tool refresh
 # (scripts/delivery/tool-refresh.py rewrites these lines; keep their one-line layout).
 ARTIFACTS = {
-    'codex': ('0.172.0', 'https://github.com/openai/codex/releases/download/rust-v0.172.0/codex-x86_64-unknown-linux-musl.tar.gz', 'a2342a8f7f68f088be30620ccfe9cb84162c93a6b56177855961cda3ed6be392'),
-    'codex-code-mode-host': ('0.172.0', 'https://github.com/openai/codex/releases/download/rust-v0.172.0/codex-code-mode-host-x86_64-unknown-linux-musl.tar.gz', '20b0a4bcf332415a5997914c943d04af6c3627af0c379fdbf65400550e352bb4'),
+    'codex': ('0.174.0', 'https://github.com/openai/codex/releases/download/rust-v0.174.0/codex-x86_64-unknown-linux-musl.tar.gz', 'f724403204e9c42ce4d4f7d4a3de15b1d7aadb267cd0dd86e1f8d6e6da54aca1'),
+    'codex-code-mode-host': ('0.174.0', 'https://github.com/openai/codex/releases/download/rust-v0.174.0/codex-code-mode-host-x86_64-unknown-linux-musl.tar.gz', '9cdd310f36f72e7cab61856a9e21820512235bd41923eab1f86cf73623d11e74'),
     'gh': ('2.106.0', 'https://github.com/cli/cli/releases/download/v2.106.0/gh_2.106.0_linux_amd64.tar.gz', 'a476449fa9625413c54a3734eded62e9e480e49f421ff08e7f3b3879c059a033'),
     'cloudflared': ('2026.11.2', 'https://github.com/cloudflare/cloudflared/releases/download/2026.11.2/cloudflared-linux-amd64', '56f13335143ec0e22772963290683a84a04114a35ec64cbc794a4d39ff9bb8cf'),
 }
