@@ -21,7 +21,7 @@ ARTIFACTS = {
     'codex': ('0.174.0', 'https://github.com/openai/codex/releases/download/rust-v0.174.0/codex-x86_64-unknown-linux-musl.tar.gz', 'f724403204e9c42ce4d4f7d4a3de15b1d7aadb267cd0dd86e1f8d6e6da54aca1'),
     'codex-code-mode-host': ('0.174.0', 'https://github.com/openai/codex/releases/download/rust-v0.174.0/codex-code-mode-host-x86_64-unknown-linux-musl.tar.gz', '9cdd310f36f72e7cab61856a9e21820512235bd41923eab1f86cf73623d11e74'),
     'gh': ('2.106.0', 'https://github.com/cli/cli/releases/download/v2.106.0/gh_2.106.0_linux_amd64.tar.gz', 'a476449fa9625413c54a3734eded62e9e480e49f421ff08e7f3b3879c059a033'),
-    'cloudflared': ('2026.11.2', 'https://github.com/cloudflare/cloudflared/releases/download/2026.11.2/cloudflared-linux-amd64', '56f13335143ec0e22772963290683a84a04114a35ec64cbc794a4d39ff9bb8cf'),
+    'cloudflared': ('2026.12.0', 'https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/cloudflared-linux-amd64', '55a73f40dfac9bee4a3bde83d8e8ff9364ba35816c4921adca949dc4fb9ba3ef'),
 }
 # The same plain inventory drives exact-file host mounts and context construction.
 def source_files(root):
