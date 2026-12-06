@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.2](https://github.com/repoagent/controller/compare/broker-v2.2.1...broker-v2.2.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **controller:** align guided setup and mention defaults with releases ([#370](https://github.com/repoagent/controller/issues/370)) ([55326ca](https://github.com/repoagent/controller/commit/55326caae1b4d80ff33522802367a9f5296c8677))
+
 ## [2.2.1](https://github.com/repoagent/controller/compare/broker-v2.2.0...broker-v2.2.1) (2026-11-27)
 
 
