@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.3.2](https://github.com/repoagent/controller/compare/controller-v2.3.1...controller-v2.3.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **controller:** align guided setup and mention defaults with releases ([#370](https://github.com/repoagent/controller/issues/370)) ([55326ca](https://github.com/repoagent/controller/commit/55326caae1b4d80ff33522802367a9f5296c8677))
+* **controller:** refresh bundled cloudflared from 2026.11.2 to 2026.12.0 ([ea61989](https://github.com/repoagent/controller/commit/ea619893800a8675ba04fb8373858d3c16eee832))
+* **controller:** refresh bundled Codex from 0.172.0 to 0.174.0 ([c6958c7](https://github.com/repoagent/controller/commit/c6958c7e9948c095e61733262abd11f1f531db50))
+
 ## [2.3.1](https://github.com/repoagent/controller/compare/controller-v2.3.0...controller-v2.3.1) (2026-11-30)
 
 
